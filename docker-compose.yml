@@ -1,0 +1,25 @@
+services:
+  mlflow:
+    image: python:3.12-slim
+    container_name: churn-mlflow
+    working_dir: /app
+    command: >
+      bash -c "pip install --no-cache-dir mlflow &&
+      mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri sqlite:///app/mlflow.db --default-artifact-root /app/mlruns"
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./mlruns:/app/mlruns
+
+  api:
+    build: .
+    container_name: churn-api
+    depends_on:
+      - mlflow
+    environment:
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+      - MODEL_ARTIFACT_PATH=/app/artifacts/model.joblib
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./artifacts:/app/artifacts
