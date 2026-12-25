@@ -8,4 +8,4 @@ joblib
 prometheus-client
 pydantic
 requests
-pytest
+pytesthttpx2
